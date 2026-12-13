@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>西語字母發音練習</title>
+<meta name="description" content="西班牙語字母發音練習：每個字母的發音規則、示範語音與麥克風即時評分。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, warm and clear
+   IDEA a wall of Spanish azulejo tiles: each letter is a tile, the practice card is one big painted tile
+   PICTURE the large tile card: letter, word, mic and live score ring
+   COLOUR white ground, cobalt tile blue, saffron yellow support, red for mistakes
+   TYPE Outfit for Latin letters + Noto Sans TC for Chinese
+   LAYOUT tile strip on top; card left + rules right on laptop; stacked tile strip, card, rules on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1230);--ink:light-dark(#121a33,#eef1fb);--mute:light-dark(#55607d,#a7b0cf);--cob:light-dark(#1c3fae,#86a0ff);--cobd:light-dark(#142e80,#0f1a47);--saf:#f2b705;--red:light-dark(#cc2f26,#ff776b);--ok:light-dark(#137a3e,#5fd492);--tile:light-dark(#f2f5ff,#141e48);--line:light-dark(#d5ddf3,#26346b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.lat{font-family:Outfit,"Noto Sans TC",sans-serif}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--cobd);color:#fff;background-image:radial-gradient(circle at 0 0,transparent 18px,rgba(255,255,255,.07) 19px 21px,transparent 22px),radial-gradient(circle at 100% 100%,transparent 18px,rgba(255,255,255,.07) 19px 21px,transparent 22px);background-size:44px 44px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px}
+h1{margin:0;font:800 clamp(30px,4.4vw,46px)/1.1 Outfit,"Noto Sans TC",sans-serif;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:#cfd8ff;max-width:56ch}
+.stat{font:700 15px/1.3 "Noto Sans TC";color:#fff;white-space:nowrap}
+.stat b{font:800 32px/1 Outfit;color:var(--saf);display:block}
+header .tiles{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;margin-top:22px}
+.big.di{font-size:52px}
+.tl.di{background:#dfe6ff}
+.tl{appearance:none;border:0;cursor:pointer;height:46px;border-radius:6px;background:#fff;color:#1c3fae;font:700 20px/1 Outfit;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(28,63,174,.25)}
+.tl::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--p,0%);background:var(--saf)}
+.tl:hover{background:#fff6d6}
+.tl[aria-pressed=true]{background:var(--saf);color:#142e80;box-shadow:inset 0 0 0 3px #fff}
+.tl:focus-visible,button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+.card{position:sticky;top:12px;border-radius:18px;background:var(--tile);border:2px solid var(--cob);padding:22px;overflow:hidden}
+.card svg.deco{position:absolute;width:150px;height:150px;opacity:.9;pointer-events:none}
+.top{display:flex;gap:18px;align-items:center;position:relative}
+.big{flex:none;width:112px;height:112px;border-radius:14px;background:var(--cob);color:#fff;display:grid;place-items:center;font:800 64px/1 Outfit;letter-spacing:-.03em}
+.big small{display:block;font:500 15px/1 Outfit;text-align:center;margin-top:-8px;opacity:.85}
+.tag{display:inline-block;background:var(--saf);color:#142e80;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700}
+.ipa{font:600 16px/1 "Noto Sans",Outfit,sans-serif;color:var(--cob);margin-left:6px;white-space:nowrap}
+.word{font:800 clamp(44px,7vw,72px)/1.05 Outfit;letter-spacing:-.02em;margin:18px 0 2px;overflow-wrap:anywhere;position:relative}
+.word span.b{color:var(--red);text-decoration:underline wavy}
+.word span.g{color:var(--ok)}
+.mean{color:var(--mute);margin:0 0 4px}
+.vsel{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--mute)}
+.vsel select{font:16px "Noto Sans TC",sans-serif;min-height:40px;max-width:240px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:4px 8px}
+.hint{margin:10px 0 0;font-size:15px;color:var(--ink);background:var(--bg);border-left:4px solid var(--saf);padding:8px 12px;border-radius:0 8px 8px 0}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+button{font:inherit}
+.btn{min-height:44px;border-radius:999px;border:2px solid var(--cob);background:var(--bg);color:var(--cob);padding:6px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--tile)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 22%,transparent)}
+.mic svg{width:32px;height:32px;fill:#fff}
+.mic:disabled{background:var(--mute);cursor:not-allowed;box-shadow:none}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--red) 10%,transparent)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.ring{width:104px;height:104px}
+.ring circle{fill:none;stroke-width:10}
+.ring text{font:800 30px Outfit;fill:var(--ink)}
+.fb b{font-size:19px;display:block}
+.heard{color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.heard q{color:var(--ink);font:600 17px Outfit}
+.self{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;color:var(--mute);font-size:14px}
+.rules h2{font:800 clamp(26px,3vw,34px)/1.15 Outfit,"Noto Sans TC";margin:0 0 4px;letter-spacing:-.01em}
+.rules .sub{color:var(--mute);margin:0 0 14px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.rule.cur{border-color:var(--cob);box-shadow:inset 4px 0 0 var(--cob)}
+.rule h3{margin:0;font-size:17px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.rule p{margin:6px 0 10px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--tile);color:var(--ink);cursor:pointer;padding:4px 12px;font:600 16px Outfit,"Noto Sans TC";display:inline-flex;gap:8px;align-items:center}
+.chip i{font:500 13px "Noto Sans TC";color:var(--mute);font-style:normal}
+.chip s{text-decoration:none;font:700 12px Outfit;border-radius:4px;padding:1px 5px;background:var(--line);color:var(--ink)}
+.chip s.hi{background:var(--ok);color:#fff}
+.chip[aria-current=true]{border-color:var(--cob);box-shadow:0 0 0 2px var(--cob)}
+.note{background:color-mix(in srgb,var(--saf) 18%,var(--bg));border-radius:10px;padding:10px 14px;font-size:15px}
+.how{border-top:1px solid var(--line)}
+.how .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:15px}
+.how h3{margin:0 0 4px;font-size:17px;color:var(--cob)}
+.how p{margin:0}
+.msg{font-size:14px;color:var(--mute);margin-top:10px}
+@media(max-width:1000px){header .tiles{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}.card{position:relative;top:0}.how .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header .tiles{display:flex;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}.tl{flex:none;width:46px;scroll-snap-align:start}.big{width:84px;height:84px;font-size:48px}.card{padding:16px}.ring{width:84px;height:84px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>西語字母發音練習</h1>
+      <p>選一個字母，看懂它的每一種發音規則，聽示範，再對著麥克風唸出單字，系統會即時評分。</p>
+    </div>
+    <div class="stat"><b id="sDone">0 / 0</b>個單字達 80 分</div>
+  </div>
+  <div class="wrap tiles" id="tiles" role="toolbar" aria-label="字母"></div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="card" aria-live="polite">
+      <svg class="deco" style="right:-40px;top:-40px" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="var(--cob)" stroke-width="3" opacity=".35"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/><path d="M50 4 L62 38 96 50 62 62 50 96 38 62 4 50 38 38Z" fill="var(--saf)" fill-opacity=".35"/><circle cx="50" cy="50" r="8" fill="var(--cob)"/></g></svg>
+      <div class="top">
+        <div class="big lat"><div><span id="cLet">Aa</span><small id="cName">a</small></div></div>
+        <div>
+          <span class="tag" id="cTag">所有位置</span><span class="ipa" id="cIpa">[a]</span>
+          <div class="msg" id="cCount"></div>
+        </div>
+      </div>
+      <div class="word" id="cWord">agua</div>
+      <p class="mean" id="cMean">水</p>
+      <p class="hint" id="cHint"></p>
+      <div class="ctrl">
+        <button class="mic" id="mic" disabled aria-label="開始唸"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></button>
+        <div>
+          <div style="font-weight:700" id="micLbl">連接麥克風中…</div>
+          <button class="btn" id="listen" type="button"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>聽示範</button>
+          <label class="vsel" id="vWrap" hidden>示範語音 <select id="voice"></select></label>
+        </div>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="res" id="res">
+        <svg class="ring" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="44" stroke="var(--line)"/><circle id="arc" cx="52" cy="52" r="44" stroke="var(--cob)" stroke-dasharray="276.5" stroke-dashoffset="276.5" stroke-linecap="round" transform="rotate(-90 52 52)" style="transition:stroke-dashoffset .6s"/><text id="sc" x="52" y="62" text-anchor="middle">–</text></svg>
+        <div class="fb"><b id="fbT">按紅色麥克風開始</b><div class="heard" id="heard">唸完一個單字後系統會自動停止並評分。</div>
+          <div class="self" id="self" hidden><button class="btn" data-s="100" type="button">我唸對了</button><button class="btn" data-s="60" type="button">不太確定</button><button class="btn" data-s="20" type="button">還要再練</button></div>
+        </div>
+      </div>
+      <div class="nav"><button class="btn" id="prev" type="button">‹ 上一個</button><span id="pos"></span><button class="btn" id="next" type="button">下一個 ›</button></div>
+    </section>
+
+    <section class="rules">
+      <h2 class="lat" id="rT">A a</h2>
+      <p class="sub" id="rS"></p>
+      <div id="rL"></div>
+    </section>
+  </div>
+</main>
+
+<section class="band how">
+  <div class="wrap">
+    <div><h3>怎麼練</h3><p>先讀右邊的規則，按「聽示範」，再按紅色麥克風唸出單字。每個字母的所有發音情況都有練習字，點任何一個字就能切換。</p></div>
+    <div><h3>怎麼評分</h3><p>語音辨識把你的聲音轉成文字，再逐字母和目標單字比對：完全相同 100 分，只差重音符號 90 分，其餘依差異比例扣分。紅色波浪線標出沒被辨識出的字母。</p></div>
+    <div><h3>要注意</h3><p>辨識只能判斷「聽不聽得懂」，無法分辨 b/v、c/z 的地區口音差異，這些本來就都正確。最佳成績只存在這台裝置的瀏覽器裡。語音辨識由瀏覽器提供（Chrome 會把錄音送到 Google 伺服器辨識），需要連上網路。</p></div>
+  </div>
+</section>
+
+<script>
+{
+const D=[
+["a","a",[["所有位置","[a]","嘴巴張大，像中文「啊」。西語母音短而清楚，不拖長也不變調。","agua|水,casa|房子,mapa|地圖"]]],
+["b","be",[["詞首、m 或 n 之後","[b]","雙唇閉緊再放開，像「ㄅ」但聲帶要振動（濁音）。","boca|嘴,bueno|好的,hombre|男人"],["母音之間及其他位置","[β]","雙唇輕輕靠近但不閉合，讓氣流擦過，是柔軟的 b。","lobo|狼,abuelo|祖父,sábado|星期六"]],"現代西語的 b 和 v 發音完全相同，差別只在拼字。"],
+["c","ce",[["c + a, o, u 或子音","[k]","像「ㄍ」但不送氣，比英文 k 乾脆。","casa|房子,cosa|東西,cuna|搖籃,clase|課"],["c + e, i（西班牙）","[θ]","舌尖輕放在上下齒之間吹氣，像英文 think 的 th。","cena|晚餐,cine|電影院,cielo|天空"],["c + e, i（拉丁美洲）","[s]","拉美與加那利群島唸成 s（seseo），兩種都正確。","gracias|謝謝,cereza|櫻桃"],["cc 組合","[kθ] / [ks]","第一個 c 唸 [k]，第二個依地區唸 [θ] 或 [s]。","acción|行動,lección|課程"]],"ch 是另一個音 [tʃ]，請看 CH 方塊。"],
+["ch","che",[["所有位置","[tʃ]","舌面頂住上顎再放開，像英文 church 的 ch，接近注音「ㄑ」但嘴唇更圓。","chico|男孩,leche|牛奶,noche|夜晚,chocolate|巧克力,ocho|八"],["智利、安達魯西亞部分地區","[ʃ]","部分地區唸得較軟，接近英文 sh。","muchacho|男孩"]],"ch 在 1994 年以前被當作獨立字母，排在 c 之後。它永遠只有一個音，不會唸成 [k]。"],
+["d","de",[["詞首、停頓後、n 或 l 之後","[d]","舌尖抵住上排牙齒背面（齒音），聲帶振動。","dedo|手指,donde|哪裡,caldo|湯"],["母音之間及其他位置","[ð]","舌尖輕觸上齒邊緣，像英文 this 的 th，很輕柔。","cada|每個,nada|沒有,todo|全部"],["字尾","[ð] 弱化或不發音","字尾 d 非常輕，許多地區幾乎聽不到；口語 -ado 常唸成 -ao。","usted|您,ciudad|城市,Madrid|馬德里"]]],
+["e","e",[["所有位置","[e]","介於「ㄝ」和「ㄟ」之間，嘴角略往兩側拉，不要滑成 ei。","mesa|桌子,leche|牛奶,elefante|大象"]]],
+["f","efe",[["所有位置","[f]","上齒輕咬下唇吹氣，和「ㄈ」相同。","foca|海豹,fuego|火,café|咖啡"]]],
+["g","ge",[["g + a, o, u 或子音（詞首、n 之後）","[g]","舌根頂住軟顎再放開，聲帶振動的「ㄍ」。","gato|貓,gordo|胖的,grande|大的,tengo|我有"],["g + a, o, u（母音之間）","[ɣ]","舌根靠近軟顎但不碰到，讓氣流擦過，是柔軟的 g。","lago|湖,agua|水,amigo|朋友"],["g + e, i","[x]","和 j 相同：喉嚨後方用力吐氣，像加強版的「ㄏ」。","gente|人們,gigante|巨人,girasol|向日葵"],["gue, gui（u 不發音）","[g]","u 只是讓 g 保持硬音，本身不唸。","guerra|戰爭,guitarra|吉他,guiso|燉菜"],["güe, güi（ü 要發音）","[gw]","有分音符號 ü 時 u 要唸出來，像「瓜」的開頭。","pingüino|企鵝,vergüenza|害羞,cigüeña|鸛鳥"]]],
+["h","hache",[["所有位置","不發音","h 是啞音，直接唸後面的母音。","hola|你好,hielo|冰,ahora|現在,búho|貓頭鷹"],["少數外來語","[x]","少數外來詞保留送氣音，唸成 j 的音。","hámster|倉鼠,hockey|曲棍球"]],"ch 是一個獨立的音 [tʃ]，請看字母 C。"],
+["i","i",[["單獨成音節","[i]","像中文「一」，嘴角拉開，短促清楚。","isla|島,libro|書,niño|小孩"],["與其他母音相連（雙母音）","[j]","和 a、e、o、u 連在一起時變成滑音，快速帶過，像「耶」的開頭。","tierra|土地,piano|鋼琴,aire|空氣"]]],
+["j","jota",[["所有位置","[x]","舌根靠近軟顎用力吐氣，比「ㄏ」更粗；拉美部分地區較輕，接近 [h]。","jamón|火腿,ojo|眼睛,jirafa|長頸鹿"],["字尾","[x] 很輕或不發音","字尾的 j 常常非常輕，甚至不唸。","reloj|時鐘"]]],
+["k","ka",[["所有位置（外來語）","[k]","不送氣的「ㄍ」，只出現在外來詞。","kilo|公斤,koala|無尾熊,kiwi|奇異果"]]],
+["l","ele",[["所有位置","[l]","舌尖抵住上齒齦，清楚的「ㄌ」；字尾也要清楚，不像英文變暗。","luna|月亮,sol|太陽,pelo|頭髮,lago|湖"]],"兩個 l 連寫（ll）是完全不同的音，請看 LL 方塊。"],
+["ll","elle",[["大多數地區（yeísmo）","[ʝ]","和 y 相同，像「ㄧ」再加一點摩擦，舌面靠近上顎。","lluvia|雨,calle|街道,pollo|雞肉,llave|鑰匙"],["阿根廷、烏拉圭","[ʃ] / [ʒ]","拉普拉塔地區唸成接近「ㄒ」或英文 sh。","caballo|馬,ella|她"],["西班牙北部、安地斯部分地區","[ʎ]","傳統發音：舌面整片貼住上顎發 l，像義大利語 gli。","llamar|叫,millón|百萬"]],"ll 曾是獨立字母。ll 不是長的 l：pollo（雞肉）和 polo（極地）是不同的字。"],
+["m","eme",[["所有位置","[m]","雙唇閉合的鼻音，和「ㄇ」相同。","mamá|媽媽,mano|手,cama|床"]]],
+["n","ene",[["一般位置","[n]","舌尖抵住上齒齦的鼻音，像「ㄋ」。","nariz|鼻子,mono|猴子,pan|麵包"],["n + b, v, p, m","[m]","受後面雙唇音影響，自然唸成 m。","invierno|冬天,enviar|寄送,un beso|一個吻"],["n + c[k], g, j","[ŋ]","受後面舌根音影響，唸成「ㄥ」的鼻音。","banco|銀行,tengo|我有,naranja|柳橙"]]],
+["ñ","eñe",[["所有位置","[ɲ]","舌面貼住上顎發鼻音，像「ㄋㄧ」連成一個音：ni-a → ña。","niño|小孩,año|年,España|西班牙,montaña|山"]],"ñ 和 n 是不同的字母，año（年）和 ano 意思完全不同。"],
+["o","o",[["所有位置","[o]","嘴唇圓起，像「ㄛ」，短而不滑成 ou。","oso|熊,ojo|眼睛,todo|全部"]]],
+["p","pe",[["所有位置","[p]","雙唇爆破但不送氣，較像「ㄅ」而不是「ㄆ」。","papá|爸爸,pera|梨子,sopa|湯"]]],
+["q","cu",[["只出現在 que、qui","[k]","q 後面一定接 u，u 不發音：que 唸 ke，qui 唸 ki。","queso|起司,quince|十五,pequeño|小的"]]],
+["r","erre",[["母音之間、字中或字尾的單一 r","[ɾ]","舌尖快速彈一下上齒齦，像很快地唸「ㄉ」。","pero|但是,cara|臉,comer|吃"],["詞首，或 l、n、s 之後","[r]","舌尖連續顫動（大舌音），雖然只寫一個 r 也要顫。","rosa|玫瑰,ratón|老鼠,Enrique|恩里克,alrededor|周圍"],],"兩個 r 連寫（rr）一律是顫音，請看 RR 方塊。"],
+["rr","erre doble",[["只出現在母音之間","[r]","舌尖放鬆，靠氣流連續顫動 3 到 5 下（大舌音）。練習訣竅：快速重複 tr-tr-tr 或 dr-dr-dr，讓舌尖自己抖起來。","perro|狗,carro|車,arroz|米飯,tierra|土地,guitarra|吉他"],["和單 r 的對比","[ɾ] 對 [r]","單 r 只彈一下，rr 要顫好幾下。唸錯會變成另一個字，系統會聽得出來。","pero|但是,caro|貴的,carro|車"]],"rr 永遠不會出現在字首；字首的 r 雖然只寫一個，也要唸顫音。"],
+["s","ese",[["一般位置","[s]","像「ㄙ」，清楚的嘶聲。","sopa|湯,casa|房子,señor|先生"],["s + 濁子音（b, d, g, m, n, l）","[z]","受後面濁音影響，聲帶跟著振動，自然變成 z 音。","mismo|相同,desde|自從,isla|島"],["音節尾（加勒比海、安達魯西亞等）","[h] 或不發音","部分地區把音節尾的 s 唸成輕微吐氣，甚至省略。","estás|你在,mosca|蒼蠅"]]],
+["t","te",[["所有位置","[t]","舌尖抵住上齒背（齒音），不送氣，較像「ㄉ」而不是「ㄊ」。","taza|杯子,tomate|番茄,gato|貓"]]],
+["u","u",[["單獨成音節","[u]","嘴唇噘圓，像「ㄨ」。","uva|葡萄,luna|月亮,mucho|很多"],["與其他母音相連（雙母音）","[w]","變成滑音，快速帶過，像「哇」的開頭。","cuatro|四,bueno|好的,huevo|蛋"],["que、qui、gue、gui","不發音","在這些組合裡 u 只是拼字記號。","queso|起司,guitarra|吉他"],["ü（güe、güi）","[w]","加上分音符號時一定要唸出來。","pingüino|企鵝"]]],
+["v","uve",[["詞首、m 或 n 之後","[b]","和 b 完全相同，雙唇閉合後放開。不要唸成英文的唇齒 v。","vaca|母牛,vino|葡萄酒,invierno|冬天"],["母音之間及其他位置","[β]","雙唇輕擦，和 b 的柔軟音相同。","uva|葡萄,nuevo|新的,lavar|洗"]],"vaca（母牛）和 baca（車頂架）發音一模一樣。"],
+["w","uve doble",[["大多數外來詞","[w] / [gw]","像英文 w，口語常帶一點 g：whisky 也寫作 güisqui。","web|網路,kiwi|奇異果,sándwich|三明治"],["德語來源的詞","[b]","少數詞依原語唸成 b。","wáter|馬桶,Wagner|華格納"]]],
+["x","equis",[["母音之間、字尾","[ks]","像英文 x，k 和 s 連著唸。","taxi|計程車,examen|考試,relax|放鬆"],["詞首或子音前","[s]","詞首通常只唸 s；子音前口語也常簡化成 s。","xilófono|木琴,extra|額外的,texto|文本"],["墨西哥部分專有名詞","[x]","保留古拼法，唸成 j 的音。","México|墨西哥,Oaxaca|瓦哈卡,Texas|德州"]],"墨西哥部分原住民語地名的 x 唸 [ʃ]（像 sh），例如 Xola。"],
+["y","ye",[["子音（後面接母音）","[ʝ]","像「ㄧ」再加一點摩擦，和 ll 相同。","yo|我,playa|海灘,mayo|五月"],["母音（單獨或在字尾）","[i]","連接詞 y（和）以及字尾的 y 唸成 i。","muy|非常,hoy|今天,rey|國王"],["阿根廷、烏拉圭","[ʃ] / [ʒ]","拉普拉塔地區唸成接近「ㄒ」或英文 sh。","ayer|昨天,desayuno|早餐"]],"y 的傳統名稱是 i griega（希臘 i）。"],
+["z","zeta",[["西班牙大部分地區","[θ]","舌尖放在上下齒之間吹氣，像英文 think 的 th。","zapato|鞋子,zorro|狐狸,lápiz|鉛筆"],["拉丁美洲、加那利群島","[s]","唸成 s（seseo），和 s 沒有差別，同樣正確。","azul|藍色,cruz|十字,arroz|米飯"]]]
+];
+const L=D.map(([k,n,rs,note])=>{const rules=rs.map(([t,ipa,d,w])=>({t,ipa,d,w:w.split(",").map(x=>{const[s,m]=x.split("|");return{s,m}})}));const seen=new Set(),q=[];rules.forEach((r,ri)=>r.w.forEach(w=>{if(!seen.has(w.s)){seen.add(w.s);q.push({...w,ri})}}));return{k,n,rules,note,q}});
+const $=id=>id[0]==="."?document.querySelector(id):document.getElementById(id);
+let best={};try{best=JSON.parse(localStorage.getItem("esPron.v1")||"{}")||{}}catch(e){}
+const save=()=>{try{localStorage.setItem("esPron.v1",JSON.stringify(best))}catch(e){}};
+let li=0,wi=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=l=>Math.round(100*l.q.filter(w=>(best[w.s]||0)>=80).length/l.q.length);
+function drawTiles(){
+  $("tiles").innerHTML=L.map((l,i)=>`<button class="tl${l.k.length>1?" di":""}" type="button" data-i="${i}" aria-pressed="${i===li}" style="--p:${pct(l)}%" title="${l.n}">${l.k.toUpperCase()}</button>`).join("");
+  const all=L.flatMap(l=>l.q),ok=all.filter(w=>(best[w.s]||0)>=80).length;
+  $("sDone").textContent=ok+" / "+all.length;
+}
+function drawRules(){
+  const l=L[li],cur=l.q[wi];
+  $("rT").textContent=l.k.toUpperCase()+" "+l.k;
+  $("rS").textContent="字母名稱："+l.n+"　·　"+(l.rules.length>1?"共 "+l.rules.length+" 種發音情況":"只有一種發音");
+  $("rL").innerHTML=l.rules.map((r,ri)=>`<div class="rule${ri===cur.ri?" cur":""}"><h3><span>${esc(r.t)}</span><span class="ipa">${esc(r.ipa)}</span></h3><p>${esc(r.d)}</p><div class="chips">${r.w.map(w=>{const b=best[w.s];return`<button class="chip" type="button" data-w="${esc(w.s)}" aria-current="${w.s===cur.s}">${esc(w.s)}<i>${esc(w.m)}</i>${b!=null?`<s class="${b>=80?"hi":""}">${b}</s>`:""}</button>`}).join("")}</div></div>`).join("")+(l.note?`<p class="note">${esc(l.note)}</p>`:"");
+}
+function drawCard(keep){
+  const l=L[li],w=l.q[wi],r=l.rules[w.ri];
+  $("cLet").textContent=l.k.length>1?l.k[0].toUpperCase()+l.k.slice(1):l.k.toUpperCase()+l.k;$(".big").classList.toggle("di",l.k.length>1);$("cName").textContent=l.n;
+  $("cTag").textContent=r.t;$("cIpa").textContent=r.ipa;
+  $("cWord").textContent=w.s;$("cMean").textContent=w.m;$("cHint").textContent=r.d;
+  $("pos").textContent=(wi+1)+" / "+l.q.length;
+  $("cCount").textContent=best[w.s]!=null?"這個字的最佳成績："+best[w.s]+" 分":"還沒練過這個字";
+  if(!keep){setScore(null);$("fbT").textContent="按紅色麥克風開始";$("heard").textContent="唸完一個單字後系統會自動停止並評分。"}
+}
+function render(keep){drawTiles();drawRules();drawCard(keep)}
+function setScore(s){const a=$("arc");a.style.strokeDashoffset=s==null?276.5:276.5*(1-s/100);a.style.stroke=s==null?"var(--cob)":s>=80?"var(--ok)":s>=50?"var(--saf)":"var(--red)";$("sc").textContent=s==null?"–":s}
+/* scoring */
+const norm=s=>s.normalize("NFC").toLowerCase().replace(/[¡!¿?.,;:"'«»()\-]/g," ").replace(/\s+/g," ").trim();
+const plain=s=>s.replace(/ñ/g,"\u0001").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\u0001/g,"ñ");
+function lev(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d}
+function marks(t,h){const d=lev(t,h),ok=Array(t.length).fill(false);let i=t.length,j=h.length;
+  while(i>0&&j>0){if(t[i-1]===h[j-1]&&d[i][j]===d[i-1][j-1]){ok[i-1]=true;i--;j--}else if(d[i][j]===d[i-1][j-1]+1){i--;j--}else if(d[i][j]===d[i-1][j]+1)i--;else j--}return ok}
+function grade(target,heard){
+  const t=norm(target),h=norm(heard);if(!h)return null;
+  const ws=h.split(" "),k=t.split(" ").length,c=new Set([h]);
+  for(let i=0;i+k<=ws.length;i++)c.add(ws.slice(i,i+k).join(" "));
+  let bestR={s:0,cand:h};
+  c.forEach(x=>{let s;if(x===t)s=100;else if(plain(x)===plain(t))s=90;else{const pt=plain(t),px=plain(x);s=Math.round(85*(1-lev(pt,px)[pt.length][px.length]/Math.max(pt.length,px.length)))}if(s>bestR.s)bestR={s:Math.max(0,s),cand:x}});
+  return bestR;
+}
+function showResult(target,heard,s,cand){
+  setScore(s);
+  const tier=s>=90?["太棒了！發音清楚","下一個字繼續挑戰。"]:s>=70?["很好，幾乎正確","再聽一次示範，注意標紅的字母。"]:s>=40?["接近了","放慢速度，照著規則再試一次。"]:["系統沒聽出這個字","先按「聽示範」，再大聲清楚地唸一次。"];
+  $("fbT").textContent=tier[0];
+  const hd=$("heard");hd.textContent="";if(heard){hd.append("系統聽到：");const q=document.createElement("q");q.textContent=heard;hd.append(q," ")}hd.append(tier[1]);
+  const pt=plain(norm(target)),ok=cand?marks(pt,plain(cand)):Array(target.length).fill(s>=60);
+  const w=$("cWord");w.innerHTML=[...target].map((ch,i)=>`<span class="${ok[i]===false?"b":"g"}">${esc(ch)}</span>`).join("");
+  if(s>(best[target]??-1)){best[target]=s;save()}
+  drawTiles();drawRules();$("cCount").textContent="這個字的最佳成績："+best[target]+" 分";
+}
+/* navigation */
+$("tiles").addEventListener("click",e=>{const b=e.target.closest(".tl");if(!b)return;li=+b.dataset.i;wi=0;render();try{history.replaceState(null,"","#"+L[li].k.replace("ñ","enye"))}catch(_){}});
+$("rL").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;wi=L[li].q.findIndex(w=>w.s===b.dataset.w);render()});
+$("prev").onclick=()=>{const l=L[li];if(wi>0)wi--;else{li=(li+L.length-1)%L.length;wi=L[li].q.length-1}render()};
+$("next").onclick=()=>{const l=L[li];if(wi<l.q.length-1)wi++;else{li=(li+1)%L.length;wi=0}render()};
+const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1)).replace("enye","ñ");const i=L.findIndex(l=>l.k===h);if(i>=0&&i!==li){li=i;wi=0;render()}};
+addEventListener("hashchange",fromHash);
+/* text to speech */
+let tts=null,esV=null;const msg=t=>{$("msg").textContent=t};
+const isEs=v=>/^es([-_]|$)/i.test(v.lang);
+/* one fixed voice: chosen once (or by the viewer), remembered, never switched behind the viewer's back */
+let savedV="";try{savedV=localStorage.getItem("esPron.voice")||""}catch(e){}
+const rank=v=>(/^es[-_]es/i.test(v.lang)?2:0)+(/google|natural|online/i.test(v.name)?4:0)+(v.localService?0:1);
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(isEs).sort((a,b)=>rank(b)-rank(a)||a.name.localeCompare(b.name));
+  if(!vs.length)return;
+  const keep=esV&&vs.find(v=>v.voiceURI===esV.voiceURI);
+  esV=keep||vs.find(v=>v.voiceURI===savedV)||vs[0];
+  const s=$("voice");s.innerHTML=vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name.replace(/^(Microsoft|Google)\s*/,"")+" ("+v.lang+")")}</option>`).join("");s.value=esV.voiceURI;$("vWrap").hidden=false}catch(e){}};
+$("voice").addEventListener("change",e=>{const v=speechSynthesis.getVoices().find(x=>x.voiceURI===e.target.value);if(v){esV=v;try{localStorage.setItem("esPron.voice",v.voiceURI)}catch(_){}}});
+pickVoice();try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){}
+const NOV="找不到西班牙文語音。手機請用 Safari（iPhone）或 Chrome（Android）直接開啟這個連結，不要在 LINE 等 App 內建的瀏覽器開；電腦請用 Chrome／Edge。";
+const say=w=>{const u=new SpeechSynthesisUtterance(w);if(esV){u.voice=esV;u.lang=esV.lang}else u.lang="es-ES";u.rate=.8;u.pitch=1;u.volume=1;
+  u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")msg("示範語音無法播放（"+e.error+"）。"+NOV)};
+  if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.speak(u);try{speechSynthesis.resume()}catch(_){}};
+$("listen").onclick=()=>{const w=L[li].q[wi].s;msg("");
+  if(!esV)pickVoice();
+  if(esV){try{say(w);try{localStorage.setItem("esPron.voice",esV.voiceURI)}catch(_){}return}catch(e){}}
+  if(tts){tts.speak([{text:w,language:"es-ES",voice:"buttery"}],{language:"es-ES",voice:"buttery",rate:.85}).catch(e=>{if(e&&e.code==="not_granted"){tts=null}msg("示範語音暫時無法播放（"+(e&&e.code||"error")+"）")});msg("這台電腦沒有安裝西班牙文語音，改用 Claude 語音示範（每次語調可能略有不同）。想要每次完全一樣、且是道地口音，請在 Windows「設定 › 時間與語言 › 語音」加入西班牙文（西班牙）語音，或改用 Chrome／Edge 開啟。");return}
+  if(window.speechSynthesis&&window.SpeechSynthesisUtterance){try{say(w);return}catch(e){}}
+  msg(NOV)};
+/* dictation */
+let dic=null,heard="",timer=0,live=false;
+const mic=$("mic"),lbl=$("micLbl");
+function selfMode(why){$("self").hidden=false;lbl.textContent="自評模式";msg(why)}
+$("self").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const w=L[li].q[wi].s,s=+b.dataset.s;showResult(w,"",s,null);$("heard").textContent="自評分數已記錄。可以請同學或老師幫忙聽。"});
+mic.onclick=()=>{
+  if(!dic)return;
+  if(live){dic.stop().catch(()=>{});return}
+  heard="";$("heard").textContent="請唸："+L[li].q[wi].s;$("fbT").textContent="聆聽中…";setScore(null);$("cWord").textContent=L[li].q[wi].s;
+  dic.start({language:"es"}).catch(e=>{const c=e&&e.code;
+    if(c==="not_granted")selfMode("麥克風未獲允許，已改為自評模式。可在頁面的權限選單重新開啟。");
+    else if(c==="unavailable")selfMode("這個環境無法使用西語語音辨識，已改為自評模式。");
+    else if(c==="rate_limited")msg("辨識服務忙碌中，請稍候再試。");
+    else if(c!=="stopped")msg("無法開始錄音（"+(c||"error")+"），請再按一次。")});
+};
+function hook(d){
+  dic=d;mic.disabled=false;lbl.textContent="按麥克風唸出單字";msg("");
+  d.onPartial(({text})=>{if(text)$("heard").textContent="聽到："+(heard+text).trim()});
+  d.onFinal(({text})=>{heard+=text;clearTimeout(timer);timer=setTimeout(()=>d.stop().catch(()=>{}),700)});
+  d.onState(({state,reason})=>{live=state!=="idle";mic.classList.toggle("on",live);mic.setAttribute("aria-label",live?"停止":"開始唸");lbl.textContent=live?"聆聽中，唸完會自動停止":"按麥克風唸出單字";
+    if(state==="listening"){clearTimeout(timer);timer=setTimeout(()=>d.stop().catch(()=>{}),8000)}
+    if(state==="idle"){clearTimeout(timer);const w=L[li].q[wi].s;
+      if(heard.trim()){const g=grade(w,heard.trim());showResult(w,heard.trim(),g.s,g.cand)}
+      else if(reason==="stopped"||reason==="viewer_stopped"){$("fbT").textContent="沒有聽到聲音";$("heard").textContent="靠近麥克風，再大聲一點試試看。"}
+      if(reason==="unavailable")selfMode("這個環境無法使用西語語音辨識，已改為自評模式。");
+      if(reason==="not_granted")selfMode("麥克風未獲允許，已改為自評模式。可在網址列左側的設定重新允許麥克風。");
+      if(reason==="upstream_error")msg("麥克風或辨識服務出錯（需要連上網路），請再試一次。")}});
+}
+/* browser speech recognition, wrapped in the same shape the page already uses */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function makeDic(){
+  let rec=null;const H={p:[],f:[],s:[]};
+  const set=(state,reason)=>H.s.forEach(f=>f({state,reason}));
+  const ERR={"not-allowed":"not_granted","service-not-allowed":"not_granted","no-speech":"stopped","aborted":"stopped","network":"upstream_error","audio-capture":"upstream_error","language-not-supported":"unavailable"};
+  return{
+    onPartial:f=>H.p.push(f),onFinal:f=>H.f.push(f),onState:f=>H.s.push(f),
+    start(o){return new Promise((res,rej)=>{
+      if(rec){res();return}
+      const lang=(o&&o.language)||"es-ES";
+      const r=new SR();rec=r;r.lang=lang==="es"?"es-ES":lang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+      let reason="stopped";
+      r.onstart=()=>{set("listening");res()};
+      r.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){const t=x[0].transcript;H.p.forEach(f=>f({text:""}));H.f.forEach(f=>f({text:" "+t}))}else interim+=x[0].transcript}if(interim)H.p.forEach(f=>f({text:interim}))};
+      r.onerror=e=>{reason=ERR[e.error]||"upstream_error";rej({code:reason})};
+      r.onend=()=>{if(rec===r)rec=null;set("idle",reason);res()};
+      set("starting");
+      try{r.start()}catch(x){rec=null;set("idle","upstream_error");rej({code:"upstream_error"})}
+    })},
+    stop(){return new Promise(ok=>{if(!rec){ok();return}const r=rec,old=r.onend;r.onend=()=>{old&&old();ok()};try{r.stop()}catch(e){ok()}})}
+  };
+}
+render();fromHash();
+if(SR){$("self").hidden=true;hook(makeDic())}
+else selfMode("這個瀏覽器不支援語音辨識，請改用 Chrome 或 Edge（電腦或 Android），iPhone 請用 Safari。目前改用自評模式；仍可按「聽示範」。");
+}
+</script>
+</body>
+</html>
